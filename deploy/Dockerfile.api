@@ -1,0 +1,21 @@
+# 后端骨架镜像（零依赖，所以不装 npm 包）
+#   docker build -f deploy/Dockerfile.api -t muhua-meet-api .
+#   docker run -d --name muhua-meet-api -p 127.0.0.1:8787:8787 \
+#     -e TRUST_PROXY=1 -e ADMIN_TOKEN=xxx -v muhua-data:/app/server/data muhua-meet-api
+FROM node:22-alpine
+
+WORKDIR /app
+COPY server/ ./server/
+
+RUN mkdir -p /app/server/data && chown -R node:node /app
+USER node
+
+ENV NODE_ENV=production \
+    API_HOST=0.0.0.0 \
+    API_PORT=8787 \
+    API_DATA_FILE=/app/server/data/messages.json
+
+VOLUME ["/app/server/data"]
+EXPOSE 8787
+
+CMD ["node", "server/index.mjs"]

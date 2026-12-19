@@ -1,0 +1,12 @@
+node_modules
+dist
+shots
+.DS_Store
+*.local
+.vite
+.idea/
+
+# 后端运行期数据与密钥
+server/data/
+.env
+api.env

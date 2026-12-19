@@ -1,0 +1,49 @@
+# /etc/systemd/system/muhua-meet-api.service
+#
+# 安装：
+#   sudo install -m 644 deploy/systemd/muhua-meet-api.service /etc/systemd/system/
+#   sudo install -m 600 -D /dev/null /etc/muhua-meet/api.env     # 然后写环境变量
+#   sudo systemctl daemon-reload && sudo systemctl enable --now muhua-meet-api
+#   sudo journalctl -u muhua-meet-api -f                          # 看日志
+#
+# 注意：ExecStart 里的 node 路径用 `command -v node` 的实际结果（nvm 装的 node 不在 /usr/bin）
+
+[Unit]
+Description=muhua-meet API (guestbook)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/muhua-meet
+
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/muhua-meet/api.env
+
+ExecStart=/usr/bin/node server/index.mjs
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+# 日志进 journald，不自己滚文件
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=muhua-meet-api
+
+# 最小权限：只让数据目录可写
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/muhua-meet/server/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
